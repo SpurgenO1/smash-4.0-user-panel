@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+  <title>Match Status · indigo</title>
+  <!-- Palette: Indigo #6366F1 · Pink #EC4899 · Cyan #06B6D4 · Gray scale -->
+  <style>
+    /* ======================================================
+       FIXED: Proper logo spacing - no overlapping
+       - Yuva logo centered at top with space
+       - LIVE badge below it
+       - Clean, non-collapsing layout
+    ====================================================== */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --primary: #6366F1;
+      --primary-light: #818CF8;
+      --primary-dark: #4F46E5;
+      --primary-deep: #4338CA;
+      --primary-ultra: #3730A3;
+      --primary-glow: rgba(99,102,241,0.2);
+
+      --accent-pink: #EC4899;
+      --accent-cyan: #06B6D4;
+
+      --bg-main: #F8FAFC;
+      --card-glass: rgba(255,255,255,0.8);
+      --glass-border: rgba(255,255,255,0.6);
+      --card-white: #FFFFFF;
+
+      --text-primary: #1E293B;
+      --text-secondary: #334155;
+      --text-tertiary: #64748B;
+
+      --gray-50: #F8FAFC;
+      --gray-100: #F1F5F9;
+      --gray-200: #E2E8F0;
+      --gray-300: #CBD5E1;
+      --gray-400: #94A3B8;
+      --gray-500: #64748B;
+      --gray-600: #475569;
+      --gray-700: #334155;
+      --gray-800: #1E293B;
+
+      --shadow-card: 0 12px 30px -12px rgba(99,102,241,0.2);
+      --shadow-card-hover: 0 22px 40px -16px rgba(99,102,241,0.3);
+      --shadow-btn: 0 10px 22px -10px rgba(99,102,241,0.4);
+
+      --radius-card: 28px;
+      --radius-card-alt: 32px 28px 32px 28px;
+      --radius-button: 46px;
+
+      --transition: cubic-bezier(0.23, 1, 0.32, 1);
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg-main);
+      min-height: 100vh;
+      padding: 24px 20px;
+      color: var(--text-primary);
+      line-height: 1.4;
+      position: relative;
+    }
+
+    /* subtle ambient */
+    body::before {
+      content: '';
+      position: fixed;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(circle at 30% 50%, rgba(99,102,241,0.02) 0%, transparent 40%);
+      animation: ambientDrift 80s infinite linear;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 10;
+    }
+
+    /* ===== LOGO POSITIONS - FIXED OVERLAPPING ===== */
+    .logo-center {
+      display: block;
+      margin: 0 auto 20px auto;   /* more space below */
+      width: 160px;               /* medium size */
+      max-width: 70%;
+      height: auto;
+      object-fit: contain;
+    }
+
+
+    /* ===== HEADER ===== */
+    .header {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    .header-glow {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 300px;
+      height: 300px;
+      background: radial-gradient(circle, rgba(99,102,241,0.08) 0%, transparent 75%);
+      filter: blur(40px);
+      z-index: -1;
+      animation: pulseGlow 6s infinite alternate;
+    }
+
+    .header-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: linear-gradient(145deg, var(--primary), var(--primary-deep));
+      padding: 8px 22px;
+      border-radius: 40px;
+      margin: 15px 0 20px 0;
+      box-shadow: 0 6px 14px -8px rgba(99,102,241,0.5);
+      border: 1px solid rgba(255,255,255,0.3);
+      backdrop-filter: blur(4px);
+    }
+
+    .badge-pulse {
+      width: 8px;
+      height: 8px;
+      background: white;
+      border-radius: 50%;
+      box-shadow: 0 0 0 0 rgba(255,255,255,0.9);
+      animation: pulse 2s infinite;
+    }
+
+    .badge-text {
+      color: white;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 1.8px;
+      text-transform: uppercase;
+    }
+
+    .headline {
+      font-size: clamp(2rem, 7vw, 3rem);
+      font-weight: 750;
+      display: flex;
+      justify-content: center;
+      gap: 0.3em;
+      flex-wrap: wrap;
+      line-height: 1.2;
+    }
+
+    .headline-static {
+      color: var(--gray-800);
+      letter-spacing: -0.02em;
+    }
+
+    .headline-dynamic {
+      background: linear-gradient(145deg, var(--primary), var(--primary-ultra));
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 2px 4px rgba(99,102,241,0.15));
+    }
+
+    /* ===== SEARCH ===== */
+    .search-section {
+      background: var(--card-glass);
+      backdrop-filter: blur(12px);
+      border-radius: var(--radius-card-alt);
+      padding: 24px 28px;
+      margin-bottom: 32px;
+      box-shadow: var(--shadow-card);
+      border: 1px solid var(--glass-border);
+    }
+
+    .search-glow {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: radial-gradient(circle at 20% 30%, rgba(99,102,241,0.03), transparent 70%);
+      border-radius: inherit;
+      pointer-events: none;
+    }
+
+    .input-badge {
+      display: inline-block;
+      margin-bottom: 14px;
+    }
+
+    .input-badge-text {
+      font-size: 0.65rem;
+      letter-spacing: 2.5px;
+      color: var(--primary-dark);
+      background: var(--accent-cyan);
+      padding: 5px 16px;
+      border-radius: 30px;
+      font-weight: 700;
+      border: 1px solid rgba(255,255,255,0.5);
+      box-shadow: 0 2px 6px rgba(99,102,241,0.08);
+    }
+
+    .input-group {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+    }
+
+    .input-wrapper {
+      position: relative;
+      flex: 1;
+    }
+
+    input[type="number"] {
+      width: 100%;
+      padding: 16px 24px;
+      font-size: 1rem;
+      border: 1.5px solid var(--gray-200);
+      border-radius: 46px;
+      background: var(--gray-50);
+      color: var(--text-primary);
+      font-weight: 500;
+      transition: all 0.2s;
+    }
+
+    input[type="number"]:focus {
+      border-color: var(--primary);
+      background: white;
+      outline: none;
+      box-shadow: 0 0 0 5px rgba(99,102,241,0.08);
+    }
+
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+
+    .btn-primary {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 0 32px;
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: white;
+      border: none;
+      border-radius: 46px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      letter-spacing: 0.7px;
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.2s;
+      box-shadow: var(--shadow-btn);
+      white-space: nowrap;
+      text-transform: uppercase;
+      border: 1px solid rgba(255,255,255,0.2);
+      height: 54px;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 16px 28px -12px rgba(99,102,241,0.6);
+    }
+
+    .btn-icon {
+      font-size: 1.2rem;
+      transition: transform 0.15s;
+    }
+    .btn-primary:hover .btn-icon {
+      transform: translateX(4px);
+    }
+
+    /* ===== LOADING ===== */
+    .loading {
+      text-align: center;
+      padding: 40px 28px;
+      background: white;
+      border-radius: 40px 36px 40px 36px;
+      border: 1px solid rgba(99,102,241,0.1);
+      box-shadow: var(--shadow-card);
+    }
+    .loading.hidden { display: none; }
+
+    .loading-orbit {
+      position: relative;
+      width: 70px; height: 70px;
+      margin: 0 auto 18px;
+    }
+    .orbit-core {
+      position: absolute; top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      width: 18px; height: 18px;
+      background: var(--primary);
+      border-radius: 50%;
+      box-shadow: 0 0 22px var(--primary-glow);
+      animation: pulseCore 1.6s infinite;
+    }
+    .orbit-ring {
+      position: absolute; top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      width: 54px; height: 54px;
+      border: 2px solid var(--accent-pink);
+      border-top-color: var(--primary);
+      border-bottom-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 1s infinite cubic-bezier(0.68, -0.55, 0.27, 1.55);
+    }
+    .orbit-pulse {
+      position: absolute; top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      width: 86px; height: 86px;
+      border: 1px solid rgba(99,102,241,0.2);
+      border-radius: 50%;
+      animation: pulseRing 2.2s infinite;
+    }
+    .loading-text {
+      font-size: 0.85rem;
+      letter-spacing: 1.8px;
+      color: var(--text-secondary);
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+    .loading-progress {
+      width: 160px; margin: 16px auto 0; height: 4px;
+      background: var(--gray-200); border-radius: 6px; overflow: hidden;
+    }
+    .progress-bar {
+      display: block; width: 60%; height: 100%;
+      background: linear-gradient(90deg, var(--primary), var(--primary-light));
+      animation: progress 1.6s infinite var(--transition);
+    }
+
+    /* ===== RESULT CARD ===== */
+    .result-card {
+      background: var(--card-glass);
+      backdrop-filter: blur(12px);
+      border-radius: 32px 28px 36px 28px;
+      box-shadow: var(--shadow-card);
+      border: 1px solid var(--glass-border);
+      overflow: hidden;
+    }
+    .result-card::before {
+      content: '';
+      position: absolute; top: 0; left: 0; width: 100%; height: 3px;
+      background: linear-gradient(90deg, var(--primary), var(--accent-pink), var(--accent-cyan));
+      opacity: 0.8; z-index: 5;
+    }
+
+    .team-header {
+      padding: 22px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid rgba(99,102,241,0.1);
+      background: linear-gradient(115deg, white, var(--bg-main));
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .team-header h2 {
+      font-size: clamp(1.6rem, 5vw, 2.2rem);
+      font-weight: 750;
+    }
+    .team-header h2::before { content: '#'; color: var(--primary); margin-right: 4px; }
+    .status-badge {
+      padding: 6px 22px; border-radius: 36px; font-size: 0.7rem;
+      font-weight: 700; background: white; color: var(--primary);
+      border: 1.5px solid var(--accent-pink); white-space: nowrap;
+    }
+
+    .participants {
+      padding: 20px 28px;
+      background: white;
+      display: grid;
+      gap: 12px;
+      border-bottom: 1px solid var(--gray-200);
+    }
+    .participant {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 14px 22px; background: var(--bg-main); border-radius: 22px;
+    }
+    .participant .label { font-size: 0.75rem; color: var(--text-tertiary); font-weight: 600; text-transform: uppercase; }
+    .participant .value { font-size: 1rem; font-weight: 600; color: var(--text-primary); }
+
+    .match-info {
+      padding: 24px 28px;
+      text-align: center;
+      margin: 16px 28px 24px;
+      border-radius: 24px;
+      background: white;
+      border: 1px solid var(--gray-200);
+    }
+    .match-info p { font-size: 1.1rem; }
+    .match-info .small { font-size: 0.85rem; color: var(--text-tertiary); margin-top: 6px; }
+
+    .match-details {
+      padding: 24px 28px;
+      margin: 0 24px 24px;
+      border-radius: 24px;
+      background: linear-gradient(125deg, var(--bg-main), white);
+      border: 1px solid rgba(99,102,241,0.1);
+    }
+    .match-details h3 {
+      font-size: 1.2rem; margin-bottom: 18px;
+      color: var(--primary-dark); display: flex; gap: 8px;
+    }
+    .detail-item {
+      padding: 14px 22px; background: rgba(255,255,255,0.7); border-radius: 20px;
+      display: flex; justify-content: space-between;
+    }
+    .detail-item .label { font-size: 0.7rem; font-weight: 700; color: var(--text-tertiary); text-transform: uppercase; }
+    .detail-item .value { font-size: 1rem; font-weight: 600; }
+    .detail-item .value.highlight { color: var(--primary); font-size: 1.2rem; }
+
+    .score-display {
+      padding: 24px; border-radius: 28px; background: white; border: 1px solid var(--gray-200);
+      margin: 0 28px 24px; display: flex; flex-direction: column; align-items: center; gap: 6px;
+    }
+    .score-display .score { font-size: 2.5rem; font-weight: 750; }
+    .score-display .result { font-size: 1.1rem; font-weight: 600; text-transform: uppercase; }
+    .score-display.won { background: #E6F7EC; }
+    .score-display.lost { background: #FFF1F1; }
+
+    .message-box {
+      background: white; padding: 36px 32px; border-radius: 32px 28px 32px 28px;
+      box-shadow: var(--shadow-card); text-align: center;
+    }
+    .message-box.error { background: #FFF1F1; border-left: 6px solid #EF4444; }
+
+    /* animations */
+    @keyframes spin { to { transform: translate(-50%, -50%) rotate(360deg); } }
+    @keyframes pulseCore { 0% { box-shadow: 0 0 0 0 rgba(99,102,241,0.6); } 70% { box-shadow: 0 0 0 18px rgba(99,102,241,0); } }
+    @keyframes pulseRing { 0% { transform: translate(-50%, -50%) scale(0.8); opacity: 0.7; } 100% { transform: scale(1.4); opacity: 0; } }
+    @keyframes progress { 0% { width: 20%; margin-left: 0; } 50% { width: 60%; } 100% { width: 20%; margin-left: 80%; } }
+    @keyframes ambientDrift { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    @keyframes pulseGlow { 0% { opacity: 0.3; transform: translate(-50%, -50%) scale(0.9); } 100% { opacity: 0.6; transform: scale(1.2); } }
+    @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(255,255,255,0.8); } 70% { box-shadow: 0 0 0 10px rgba(255,255,255,0); } }
+
+    .hidden { display: none; }
+
+    /* ===== MOBILE ONLY ===== */
+    @media (max-width: 600px) {
+      body { 
+        padding: 12px 10px;
+      }
+      
+      .logo-center {
+        width: 140px;
+        max-width: 75%;
+        margin-bottom: 5px;
+      }
+      
+      .header { 
+        margin-bottom: 16px;
+      }
+      
+      .header-badge { 
+        padding: 6px 16px;
+        margin: 10px 0 16px 0;
+      }
+      
+      .badge-text {
+        font-size: 0.65rem;
+      }
+      
+      .headline { 
+        font-size: 1.8rem; 
+        gap: 0.2em;
+      }
+
+      .search-section { 
+        padding: 16px 16px;
+        margin-bottom: 18px;
+      }
+      
+      .input-badge { 
+        margin-bottom: 8px;
+      }
+      
+      .input-badge-text { 
+        font-size: 0.55rem; 
+        padding: 3px 12px;
+      }
+
+      .input-group { 
+        flex-direction: column; 
+        gap: 10px;
+      }
+      
+      .input-wrapper { 
+        width: 100%; 
+      }
+      
+      input[type="number"] { 
+        padding: 12px 18px;
+        font-size: 0.9rem;
+      }
+
+      .btn-primary { 
+        width: 100%; 
+        padding: 0 16px; 
+        height: 48px;
+        font-size: 0.8rem;
+      }
+
+      .team-header { 
+        padding: 14px 16px;
+      }
+      
+      .team-header h2 { 
+        font-size: 1.4rem; 
+      }
+      
+      .status-badge { 
+        padding: 4px 14px; 
+        font-size: 0.6rem;
+      }
+
+      .participants { 
+        padding: 12px 16px;
+        gap: 8px;
+      }
+      
+      .participant { 
+        padding: 10px 14px;
+      }
+      
+      .participant .label { 
+        font-size: 0.65rem; 
+      }
+      
+      .participant .value { 
+        font-size: 0.9rem; 
+      }
+
+      .match-info { 
+        padding: 16px;
+        margin: 10px 16px 14px;
+      }
+      
+      .match-info p { 
+        font-size: 0.95rem; 
+      }
+
+      .match-details { 
+        padding: 16px;
+        margin: 0 14px 16px;
+      }
+
+      .score-display { 
+        padding: 16px;
+        margin: 0 16px 16px;
+      }
+      
+      .score-display .score { 
+        font-size: 2rem; 
+      }
+    }
+
+    /* very small devices */
+    @media (max-width: 380px) {
+      .headline { font-size: 1.6rem; }
+      .logo-center { width: 120px; max-width: 80%; }
+      .header-badge { padding: 5px 14px; }
+      .badge-text { font-size: 0.6rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Yuva logo centered with proper spacing -->
+    <img src="yuva1-logo.png" alt="Yuva1 logo" class="logo-center">
+    
+    <header class="header">
+      <div class="header-glow"></div>
+      <div class="header-badge">
+        <span class="badge-pulse"></span>
+        <span class="badge-text">LIVE · SMASH 4.0</span>
+      </div>
+      <h1 class="headline">
+        <span class="headline-static">Match Status</span>
+        <span class="headline-dynamic">Tracker</span>
+      </h1>
+    </header>
+
+    <section class="search-section">
+      <div class="search-glow"></div>
+      <div class="search-content">
+        <div class="input-badge">
+          <span class="input-badge-text">YOUR ENTRY</span>
+        </div>
+        <div class="input-group">
+          <div class="input-wrapper">
+            <input 
+              type="number" 
+              id="teamInput" 
+              placeholder="Enter team number"
+              min="1"
+            >
+          </div>
+          <button onclick="checkStatus()" class="btn-primary">
+            <span class="btn-icon">→</span>
+            <span class="btn-text">VIEW DETAILS</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section id="output" class="output-section"></section>
+
+    <div id="loading" class="loading hidden">
+      <div class="loading-orbit">
+        <div class="orbit-core"></div>
+        <div class="orbit-ring"></div>
+        <div class="orbit-pulse"></div>
+      </div>
+      <p class="loading-text">loading match data</p>
+      <div class="loading-progress">
+        <span class="progress-bar"></span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // API and logic unchanged
+    const API_URL = "https://script.google.com/macros/s/AKfycbwB7lhtsKebGabV_MpoO9HOd4wwm4CKtnFPG90j0ub-ZIpa9z-SQ3X5zBh9UENt10I0sA/exec";
+
+    function formatTime(t) {
+      if (!t) return "";
+      if (typeof t === "string" && t.includes("T")) {
+        const d = new Date(t);
+        return d.getHours().toString().padStart(2,"0")+":"+d.getMinutes().toString().padStart(2,"0");
+      }
+      return t;
+    }
+
+    function showLoading() {
+      document.getElementById("loading").classList.remove("hidden");
+      document.getElementById("output").innerHTML = "";
+    }
+    function hideLoading() {
+      document.getElementById("loading").classList.add("hidden");
+    }
+
+    function checkStatus() {
+      const team = document.getElementById("teamInput").value.trim();
+      const output = document.getElementById("output");
+      output.innerHTML = "";
+
+      if (!team) {
+        output.innerHTML = `<div class="message-box error"><p>Please enter a team number</p></div>`;
+        return;
+      }
+
+      showLoading();
+
+      fetch(`${API_URL}?team=${team}`)
+        .then(res => res.json())
+        .then(data => {
+          hideLoading();
+          if (!data) {
+            output.innerHTML = `<div class="message-box error"><p>Invalid Team Number</p><p class="small">Please check and try again</p></div>`;
+            return;
+          }
+
+          let html = `
+            <div class="result-card">
+              <div class="team-header">
+                <h2>Team ${data.teamNumber}</h2>
+                <span class="status-badge">${data.status}</span>
+              </div>
+              <div class="participants">
+                <div class="participant"><span class="label">Participant 1</span><span class="value">${data.p1}</span></div>
+                <div class="participant"><span class="label">Participant 2</span><span class="value">${data.p2}</span></div>
+              </div>
+          `;
+
+          if (data.status === "Not Scheduled") {
+            html += `<div class="match-info"><p>Please wait and stay on track.</p><p class="small">Your match will be scheduled soon.</p></div>`;
+          }
+          else if (data.status === "Scheduled") {
+            html += `
+              <div class="match-details">
+                <h3>📋 Upcoming Match</h3>
+                <div class="detail-grid">
+                  <div class="detail-item"><span class="label">Opponent</span><span class="value">Team ${data.opponent}</span></div>
+                  <div class="detail-item"><span class="label">Court</span><span class="value">${data.court}</span></div>
+                  <div class="detail-item"><span class="label">Match Time</span><span class="value highlight">${formatTime(data.time)}</span></div>
+                </div>
+              </div>
+            `;
+          }
+          else if (data.status === "Completed - Not Scheduled Next Round") {
+            if (data.result === "Lost") {
+              html += `<div class="score-display lost"><span class="score">${data.score}</span><span class="result">Lost</span></div>
+                       <div class="match-info"><p>Thank you for your participation.</p><p class="small">You played with great spirit. Best wishes.</p></div>`;
+            } else {
+              html += `<div class="score-display won"><span class="score">${data.score}</span><span class="result">Win</span></div>
+                       <div class="match-info"><p>Please wait for a few minutes.</p><p class="small">We will assign your next match shortly.</p></div>`;
+            }
+          }
+          else if (data.status === "Completed - Scheduled Next Round") {
+            if (data.result === "Lost") {
+              html += `<div class="score-display lost"><span class="score">${data.score}</span><span class="result">Lost</span></div>
+                       <div class="match-info"><p>Thank you for your participation.</p><p class="small">You played with great spirit. Best wishes.</p></div>`;
+            } else {
+              html += `<div class="score-display won"><span class="score">${data.score}</span><span class="result">Win</span></div>
+                       <div class="match-details next-match">
+                         <h3>🎯 Next Match Details</h3>
+                         <div class="detail-grid">
+                           <div class="detail-item"><span class="label">Opponent</span><span class="value">Team ${data.opponent}</span></div>
+                           <div class="detail-item"><span class="label">Court</span><span class="value">${data.court}</span></div>
+                           <div class="detail-item"><span class="label">Match Time</span><span class="value highlight">${formatTime(data.time)}</span></div>
+                         </div>
+                       </div>`;
+            }
+          }
+
+          html += `</div>`;
+          output.innerHTML = html;
+        })
+        .catch(error => {
+          hideLoading();
+          output.innerHTML = `<div class="message-box error"><p>Error fetching data</p><p class="small">Please check your connection</p></div>`;
+        });
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      const input = document.getElementById("teamInput");
+      if (input) input.addEventListener("keypress", e => { if (e.key === "Enter") checkStatus(); });
+    });
+  </script>
+</body>
+</html>
